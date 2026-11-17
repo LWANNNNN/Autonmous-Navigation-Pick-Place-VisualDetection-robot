@@ -1,9 +1,0 @@
-{
-  "wheel": "rpai_pick_place-0.1.0-py3-none-any.whl",
-  "sha256": "e19769e177e91cac936c0d1472edfce83873bd620c081aed5cd18f1243bc2427",
-  "installed_module": "artifacts\\package-smoke\\pick_place\\offline.py",
-  "installed_config": "artifacts\\package-smoke\\share\\rpai_pick_place\\configs\\offline_demo.json",
-  "scenarios_passed": 11,
-  "passed": true,
-  "real_ros_tested": false
-}
