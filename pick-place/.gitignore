@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+install/
+log/
+*.egg-info/
+artifacts/package-smoke/
+
+# Local robot configuration and generated packages
+/configs/robot.json
+*.whl
