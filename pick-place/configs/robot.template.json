@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "commissioning": {"hardware_verified": false, "calibration_id": null, "robot_id": null, "path_reviewed": false},
+  "model_variant": null,
+  "tcp_extension": 0.0,
+  "joint_limits": null,
+  "frames": {"base": "px100/base_link", "camera": "camera_color_optical_frame"},
+  "topics": {
+    "joints": "/joint_states", "group_command": "/px100/commands/joint_group",
+    "single_command": "/px100/commands/joint_single", "image": "/camera/color/image_raw",
+    "camera_info": "/camera/color/camera_info", "odom": "/odom",
+    "target": "/pick_place/target", "request": "/pick_place/request", "status": "/pick_place/status",
+    "vision_status": "/pick_place/vision_status"
+  },
+  "vision": {"marker_size": null, "marker_id": null, "dictionary": "DICT_5X5_250", "max_error_px": 1.5, "ambiguity_gap_px": 0.1},
+  "planning": {
+    "marker_to_grasp": null, "clearance": null, "pitch": 1.5707963267948966,
+    "object_width": null, "gripper_opening": null, "width_margin": null,
+    "yaw_tolerance": null, "tilt_tolerance": null, "max_target_age": 0.3
+  },
+  "workspace": {"floor_z": null, "link_radius": null, "boxes": [], "max_joint_step": 0.025},
+  "carry_position": null, "carry_pitch": null, "place_position": null, "fixed_marker_pose": null,
+  "monitor": {"tolerance": null, "feedback_timeout": 0.3, "settle_time": 0.2},
+  "task": {"action_timeout": 5.0, "verification_timeout": 1.0, "observation_timeout": 0.3},
+  "driver": {
+    "joint_order": ["waist", "shoulder", "elbow", "wrist_angle"], "arm_group": "arm",
+    "gripper_joint": "gripper", "finger_names": ["left_finger", "right_finger"],
+    "arm_mode": "position", "gripper_mode": "pwm", "open_command": null, "close_command": null,
+    "open_finish_command": null, "close_hold_command": null, "stop_hold_command": null,
+    "open_gap_min": null, "close_gap_max": null, "feedback_max_age": 0.3, "settle_time": 0.2,
+    "arm_still_tolerance": null, "finger_still_tolerance": null, "stop_timeout": 1.5
+  },
+  "evidence": {
+    "loaded_gap": null, "open_gap_min": null, "empty_gap_max": null,
+    "hold_distance": null, "empty_distance": null, "place_low": null, "place_high": null,
+    "max_skew": 0.15, "linear_stop": null, "angular_stop": null, "base_settle": 0.3
+  }
+}
