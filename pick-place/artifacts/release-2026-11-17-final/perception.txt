@@ -1,0 +1,3 @@
+Synthetic end-to-end success=True; position error=0.003888 m
+Sweep: 8/18 accepted; rejected cases retain reasons
+Gripper/object results remain scripted. Not a physical success rate.

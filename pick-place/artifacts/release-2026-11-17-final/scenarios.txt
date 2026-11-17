@@ -1,0 +1,12 @@
+SOFTWARE SIMULATION ONLY: scripted evidence; no real grasp or physics validation
+success: SUCCEEDED (complete); expected=True
+empty_grasp: FAILED (GRASP_FAILED); expected=True
+unknown_grasp: UNVERIFIED (RESULT_UNVERIFIED); expected=True
+place_failure: FAILED (PLACE_FAILED); expected=True
+unknown_place: UNVERIFIED (RESULT_UNVERIFIED); expected=True
+arm_timeout: FAILED (MOTION_TIMEOUT); expected=True
+gripper_timeout: FAILED (GRIPPER_TIMEOUT); expected=True
+cancel: CANCELED (USER_CANCELED); expected=True
+base_moves: FAILED (BASE_NOT_STATIONARY); expected=True
+payload_loss: FAILED (PAYLOAD_LOST_OR_UNVERIFIED); expected=True
+stop_failure: FAILED (STOP_UNCONFIRMED; USER_CANCELED); expected=True
