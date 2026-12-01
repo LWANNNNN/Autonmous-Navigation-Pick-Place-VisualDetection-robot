@@ -1,0 +1,169 @@
+# ============================================================
+# 红绿灯 / stop sign 检测配置
+#
+# 只改这个文件就能调参，不需要改 Python。
+# 所有相对路径都相对于 traffic_detection/ 这个文件夹。
+# ============================================================
+
+# 当前生效的预设。
+# 可选：legacy | sensitive | balanced | strict | fast | custom
+# custom = 不套预设，完全使用下面 detection / decision 里的数值。
+preset: balanced
+
+# ------------------------------------------------------------
+# 预设：只覆盖 detection 和 decision 两段
+# 这些是候选参数，不是实测最优 —— 旧仓库没有给出最优值，
+# 请在机器上用同一段场景逐组试，选一组最稳的。
+# ------------------------------------------------------------
+presets:
+  legacy:            # 复刻旧 inference_nuc.py：几乎不滤波，最容易受单帧误检影响
+    detection:
+      period_sec: 0.5
+      confidence_threshold: 0.50
+      nms_iou_threshold: 0.45
+      max_detections: 30
+      publish_annotated: false
+    decision:
+      window_size: 1
+      min_red_frames: 1
+      min_stop_frames: 1
+      min_green_frames: 1
+      any_red_priority: true
+      any_stop_priority: true
+
+  sensitive:         # 低阈值 + 长窗口：宁愿误停，不漏检
+    detection:
+      period_sec: 0.5
+      confidence_threshold: 0.35
+      nms_iou_threshold: 0.45
+      max_detections: 30
+      publish_annotated: false
+    decision:
+      window_size: 5
+      min_red_frames: 1
+      min_stop_frames: 1
+      min_green_frames: 2
+      any_red_priority: true
+      any_stop_priority: true
+
+  balanced:          # 默认：0.5 阈值 + 3 帧窗口，红灯 1 帧即停、绿灯 2 帧才放行
+    detection:
+      period_sec: 0.5
+      confidence_threshold: 0.50
+      nms_iou_threshold: 0.45
+      max_detections: 30
+      publish_annotated: false
+    decision:
+      window_size: 3
+      min_red_frames: 1
+      min_stop_frames: 1
+      min_green_frames: 2
+      any_red_priority: true
+      any_stop_priority: true
+
+  strict:            # 高阈值 + 高票数：抗误检，但反应慢（红灯要 2 帧，约 1 秒）
+    detection:
+      period_sec: 0.5
+      confidence_threshold: 0.60
+      nms_iou_threshold: 0.45
+      max_detections: 30
+      publish_annotated: false
+    decision:
+      window_size: 5
+      min_red_frames: 2
+      min_stop_frames: 2
+      min_green_frames: 3
+      any_red_priority: true
+      any_stop_priority: true
+
+  fast:              # 0.3 秒一次：延迟低，CPU 占用高
+    detection:
+      period_sec: 0.3
+      confidence_threshold: 0.45
+      nms_iou_threshold: 0.45
+      max_detections: 30
+      publish_annotated: false
+    decision:
+      window_size: 2
+      min_red_frames: 1
+      min_stop_frames: 1
+      min_green_frames: 1
+      any_red_priority: true
+      any_stop_priority: true
+
+# ------------------------------------------------------------
+# 模型
+# ------------------------------------------------------------
+model:
+  # 指向包含 best.xml / best.bin / metadata.yaml 的目录，或直接指向 .xml。
+  # 机器人上只需要这一个目录，不需要 .pt / PyTorch。
+  path: models/best_openvino_model
+  # CPU | GPU | AUTO（NUC 有核显可以试 GPU；不支持时会自动退回默认配置）
+  device: CPU
+  # OpenVINO 推理线程数；和 SLAM 抢 CPU 时保持 2
+  num_threads: 2
+  # LATENCY | THROUGHPUT
+  performance_hint: LATENCY
+
+# ------------------------------------------------------------
+# 相机
+# ------------------------------------------------------------
+camera:
+  topic: /camera/camera/color/image_raw
+  # sensor_data = BEST_EFFORT（推荐，图像常用）
+  # reliable    = RELIABLE（相机若用 reliable 发布也能兼容）
+  qos: sensor_data
+  # 超过这个时间没有新图，就发布 0 并告警（相机掉线保护）
+  frame_timeout_sec: 1.0
+
+# ------------------------------------------------------------
+# 检测（preset 会覆盖这一段；preset: custom 时以这里为准）
+# ------------------------------------------------------------
+detection:
+  # 每隔多少秒检测一次；0.5 = 2 Hz
+  period_sec: 0.5
+  # 低于这个置信度的框直接丢掉。候选：0.35 / 0.45 / 0.50 / 0.60
+  confidence_threshold: 0.50
+  # NMS 的 IoU 阈值，通常 0.45 不用改
+  nms_iou_threshold: 0.45
+  # 每帧最多保留多少个框
+  max_detections: 30
+  # 是否发布画框图（调试用，开它会多耗 CPU）
+  publish_annotated: false
+
+# ------------------------------------------------------------
+# 决策（preset 会覆盖这一段；preset: custom 时以这里为准）
+# ------------------------------------------------------------
+decision:
+  # 投票窗口：最近多少次检测
+  window_size: 3
+  # 窗口里至少出现几次红灯才输出 2
+  min_red_frames: 1
+  # 窗口里至少出现几次 stop sign 才输出 3
+  min_stop_frames: 1
+  # 窗口里至少出现几次绿灯才输出 1
+  min_green_frames: 2
+  # true：只要视野里有红灯（超过阈值）就停，哪怕绿灯置信度更高
+  any_red_priority: true
+  # true：只要视野里有 stop sign 就停
+  any_stop_priority: true
+
+# ------------------------------------------------------------
+# 话题
+# ------------------------------------------------------------
+topics:
+  # 导航订阅这个：std_msgs/Int32，值 0/1/2/3
+  state: /traffic_detection/state
+  # int32 | int8（改这里即可切换消息类型，代码不用动）
+  state_type: int32
+  # 调试 JSON：类别、置信度、框、耗时、窗口
+  debug: /traffic_detection/debug
+  # 标注图（publish_annotated: true 时才发布）
+  image: /traffic_detection/image_annotated
+
+# ------------------------------------------------------------
+# 日志
+# ------------------------------------------------------------
+logging:
+  # 每隔多少秒打一条心跳；0 = 关闭
+  heartbeat_sec: 10.0

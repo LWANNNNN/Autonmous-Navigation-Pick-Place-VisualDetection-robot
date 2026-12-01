@@ -1,0 +1,18 @@
+# Python 依赖（ROS 2 侧还需要：rclpy, sensor_msgs, std_msgs, cv_bridge）
+#
+# 建议安装：
+#   python3 -m pip install --user -r requirements.txt
+#
+# 注意：Ubuntu 24.04 的 pip 有 PEP 668 限制，优先用 venv：
+#   python3 -m venv --system-site-packages ~/.venvs/det
+#   source ~/.venvs/det/bin/activate
+#   pip install -r requirements.txt
+
+openvino>=2024.0
+# ROS 2 Humble / Jazzy 的 cv_bridge 通常按 NumPy 1.x 编译。
+# 如果你们的系统已经是 NumPy 2.x 且 cv_bridge 正常，改成 numpy>=2 即可。
+numpy>=1.21,<2
+PyYAML>=6.0
+
+# opencv 一般由 ROS 的 python3-opencv 提供；如果系统没有，再取消下面这行注释：
+# opencv-python>=4.5
